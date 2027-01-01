@@ -11,26 +11,26 @@ const STRONA = svg('<rect x="4" y="4" width="16" height="9" rx="2.400"/><path d=
 const url = () => location.origin + location.pathname;
 const chrome = () => `intent://${location.host}${location.pathname}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(url())};end`;
 const otworz = () => `intent://${location.host}${location.pathname}#Intent;scheme=https;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;end`;
-const CO = [['tel', 'Android'], ['ios', 'iPhone, iPad'], ['pc', 'Komputer']], moje = () => IOS ? 'ios' : ANDROID ? 'tel' : 'pc';
+const CO = [['tel', 'Android'], ['ios', 'iPhone, iPad'], ['pc', 'Windows'], ['mac', 'Mac, iMac']], MAC = /Macintosh/i.test(UA) && !IOS, moje = () => IOS ? 'ios' : ANDROID ? 'tel' : MAC ? 'mac' : 'pc', KOMP = !IOS && !ANDROID;
 const lista = k => `<ol class="how">${k.map(t => `<li><span>${t}</span></li>`).join('')}</ol>`;
 function kroki(co) {
   if (co === 'ios') return /CriOS|FxiOS|EdgiOS/i.test(UA)
     ? lista([`Dotknij ${UDOST} w pasku adresu`, `Przewiń w dół i wybierz ${DODAJ} <b>Do ekranu początkowego</b>`, 'Dotknij <b>Dodaj</b> w rogu', 'Otwórz <b>Organista</b> z ekranu telefonu'])
     : lista([`W Safari dotknij ${STRONA} po lewej stronie paska adresu albo ${KROPKI} po prawej`, `Wybierz ${UDOST} <b>Udostępnij</b>`, `Przewiń w dół i wybierz ${DODAJ} <b>Do ekranu początkowego</b>`, 'Dotknij <b>Dodaj</b> w rogu', 'Otwórz <b>Organista</b> z ekranu telefonu']);
   if (co === 'tel') return lista(['W Chrome dotknij <b>⋮</b> u góry', 'Wybierz <b>Zainstaluj aplikację</b> lub <b>Dodaj do ekranu głównego</b>', 'Potwierdź <b>Zainstaluj</b>', 'Otwórz <b>Organista</b> z ekranu telefonu']);
-  const mac = /Macintosh/i.test(UA) && !IOS, ff = /Firefox\//.test(UA), edge = /Edg\//.test(UA), safari = mac && /Safari\//.test(UA) && !/Chrome\//.test(UA);
-  if (ff && moje() === 'pc') return `<p>Firefox może nie mieć tej funkcji. Otwórz ten adres w Edge albo w Chrome:</p><p class="sek">${url()}</p>`;
-  if (safari) return lista(['W menu u góry ekranu wybierz <b>Plik</b>', 'Kliknij <b>Dodaj do Docka</b>', 'Potwierdź <b>Dodaj</b>', 'Otwieraj aplikację z Docka']);
+  const ff = /Firefox\//.test(UA), edge = /Edg\//.test(UA), obca = KOMP && ff ? `<p>Firefox może nie mieć tej funkcji. Otwórz ten adres w ${co === 'mac' ? 'Safari' : 'Edge'} albo w Chrome:</p><p class="sek">${url()}</p>` : '';
+  const pasek = `Kliknij ${EKRAN} na końcu paska adresu. Nie ma jej? Kliknij <b>⋮</b>, potem <b>Przesyłaj, zapisuj i udostępniaj</b> i <b>Zainstaluj stronę jako aplikację</b>`;
+  if (co === 'mac') { const a = `<h3>Safari</h3>${lista(['U góry ekranu, obok słowa Safari, kliknij <b>Plik</b>', 'Wybierz <b>Dodaj do Docka</b>', 'Kliknij <b>Dodaj</b>', 'Otwórz <b>OrganistaApp</b> z Docka, czyli paska ikon na dole ekranu'])}<p class="dim">Nie ma „Dodaj do Docka”? Ten Mac ma starszy system. Użyj Chrome.</p>`, b = `<h3>Google Chrome</h3>${lista([pasek, 'Potwierdź <b>Zainstaluj</b>', 'Otwieraj aplikację z Launchpada albo z Docka'])}`; return obca + (KOMP && /Chrome\//.test(UA) ? b + a : a + b); }
   const e = `<h3>Microsoft Edge</h3>${lista(['Kliknij <b>⋯</b> w prawym górnym rogu', 'Wybierz <b>Więcej narzędzi</b>, potem <b>Aplikacje</b>', 'Kliknij <b>Zainstaluj tę witrynę jako aplikację</b>', 'Zaznacz przypięcie do paska zadań, jeśli Edge zapyta'])}`;
-  const c = `<h3>Google Chrome</h3>${lista([`Kliknij ${EKRAN} na końcu paska adresu. Nie ma jej? Kliknij <b>⋮</b>, potem <b>Przesyłaj, zapisuj i udostępniaj</b> i <b>Zainstaluj stronę jako aplikację</b>`, 'Potwierdź <b>Zainstaluj</b>', 'Otwieraj aplikację z pulpitu albo z menu Start'])}`;
-  return edge ? e + c : c + e;
+  const c = `<h3>Google Chrome</h3>${lista([pasek, 'Potwierdź <b>Zainstaluj</b>', 'Otwieraj aplikację z pulpitu albo z menu Start'])}`;
+  return obca + (edge || !KOMP ? e + c : c + e);
 }
 /** Ekran instalacji; dalej() prowadzi do logowania. */
 function pokaz(v, dalej, zMenu) {
   rys = () => pokaz(v, dalej, zMenu); let co = v.dataset.co || moje();
-  const wroc = `<button class="link" data-i="dalej">${zMenu ? 'Wróć' : moje() === 'pc' ? 'Pomiń, zostanę w przeglądarce' : 'Nie da się zainstalować? Wejdź przez przeglądarkę'}</button>`, logo = '<img class="logo" src="icons/logo.svg" alt="">';
+  const wroc = `<button class="link" data-i="dalej">${zMenu ? 'Wróć' : KOMP ? 'Pomiń, zostanę w przeglądarce' : 'Nie da się zainstalować? Wejdź przez przeglądarkę'}</button>`, logo = '<img class="logo" src="icons/logo.svg" alt="">';
   v.innerHTML = INAPP && (IOS || ANDROID) ? `${logo}<h1>Otwórz w przeglądarce</h1><p>Tutaj nie da się zalogować ani zainstalować aplikacji.</p><a class="b p" href="${ANDROID ? chrome() : 'x-safari-' + url()}">${ANDROID ? 'Otwórz w Chrome' : 'Otwórz w Safari'}</a><p class="dim">Nie działa? Dotknij trzech kropek u góry i wybierz otwieranie w przeglądarce.</p><button class="b" data-i="kop">Skopiuj link</button>`
-    : jest ? `${logo}<h1>Zainstalowano!</h1><p>Teraz zaloguj się już w aplikacji. Od teraz otwieraj ją ${moje() === 'pc' ? 'z pulpitu albo z menu Start' : 'z ekranu telefonu'}.</p>${ANDROID ? `<a class="b p" href="${otworz()}">Otwórz aplikację</a>` : ''}<p class="dim">Nie otwiera się? Poszukaj ikony <b>Organista</b>. Czasem pojawia się po kilkunastu sekundach.</p>${wroc}`
+    : jest ? `${logo}<h1>${jest === 2 ? 'Aplikacja już tu jest' : 'Zainstalowano!'}</h1><p>${jest === 2 ? '' : KOMP ? 'Aplikacja otworzy się we własnym oknie. ' : 'Aplikacja zaraz się otworzy. '}Zaloguj się dopiero w niej. Od teraz otwieraj ją ${moje() === 'pc' ? 'z pulpitu albo z menu Start' : MAC ? 'z Docka albo z Launchpada' : 'z ekranu telefonu'}.</p>${ANDROID ? `<a class="b p" href="${otworz()}">Otwórz aplikację</a>` : ''}<p class="dim">Nie otwiera się? Poszukaj ikony <b>Organista</b>. Czasem pojawia się po kilkunastu sekundach.</p>${jest === 2 ? wroc : ''}`
     : `${logo}<h1>Najpierw zainstaluj aplikację</h1><p>OrganistaApp będzie mieć własną ikonę, otworzy się jednym dotknięciem i będzie mogła wysyłać powiadomienia.</p>${ev ? `<button class="b p" data-i="inst">Zainstaluj</button>` : ''}<div class="seg" role="group" aria-label="Urządzenie">${CO.map(([k, t]) => `<button data-i="co" data-k="${k}" aria-pressed="${k === co}">${t}</button>`).join('')}</div>${ev && co === moje() ? `<details><summary>Guzik nie działa? Zrób to ręcznie</summary>${kroki(co)}</details>` : kroki(co)}${wroc}`;
   v.onclick = async e => {
     const b = e.target.closest('[data-i]'); if (!b) return; const a = b.dataset.i;
@@ -41,7 +41,9 @@ function pokaz(v, dalej, zMenu) {
   };
 }
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); ev = e; rys?.(); });
-addEventListener('appinstalled', () => { ev = null; jest = true; rys?.(); });
+addEventListener('appinstalled', () => { ev = null; jest = true; rys?.(); if (ANDROID && !sama()) setTimeout(() => { location.href = otworz(); }, 1200); });
+// Link otwarty w przeglądarce, choć aplikacja już jest na urządzeniu: prowadzimy do niej, a nie do drugiej instalacji.
+navigator.getInstalledRelatedApps?.().then(l => { if (l.length && !sama() && !jest) { jest = 2; rys?.(); } }).catch(() => {});
 
 // Jak w Badmintonie i Pompkach: bez powiększania, zawsze pionowo na telefonie. Zaznaczanie tekstu wyłącza arkusz stylów.
 for (const g of ['gesturestart', 'gesturechange']) document.addEventListener(g, e => e.preventDefault(), { passive: false });
