@@ -45,6 +45,8 @@ async function zegar() {
   const E = await sql`select g.id, g.dane from public.wpisy g where g.dzial in ('granie','granie_ukryte') and g.dane->>'d' = ${d} and not (g.dane ? 'sub') and not exists (select 1 from public.wpisy r where r.dzial = 'grane' and r.id = g.id and (r.dane ? 'g' or g.dzial = 'granie_ukryte'))`;
   for (const { dane: e } of E) { const st = e.a === '18:01' ? 1140 : min(e.a); if (minelo(st + (e.m ?? 60))) await wyslij(org, `${e.t}, ${e.a === '18:01' ? 'po mszy' : e.a.replace(/^0/, '')}: zagrane?`, 'z', { go: 'dzis', dy: d }); }
   const [u] = await sql`select dane from public.wpisy where dzial = 'ustawienia' and id = ${org}`; if (minelo(min(u?.dane?.dz ?? '21:00')) && E.length) await wyslij(org, `Podsumowanie dnia: ${E.length === 1 ? 'jeden wpis czeka' : E.length + ' wpisy czekają'} na potwierdzenie`, 'd', { go: 'dzis', dy: d });
+  // zmiana tomu lekcjonarza: listę wylicza aplikacja organisty
+  const [lek] = await sql`select dane from public.wpisy where dzial = 'notatki' and id = 'mklek'`; for (const x of lek?.dane?.v ?? []) if (x.d === d && minelo(x.m)) await wpis(org, org, x.t, 'x', { go: 'dzis', dy: d });
   if (minelo(540)) for (const { dane: t } of await sql`select dane from public.wpisy where dzial = 'terminy'`) { const n = Math.round((+new Date(t.a) - +new Date(d)) / 864e5); if (n === 14 || n === 2) await wyslij(org, `${t.n}: za ${n} dni`, 't', { go: 'kal' }); }
   if (minelo(600) && dzis(new Date(+teraz + 864e5))[0].endsWith('-01')) await wyslij(org, 'Koniec miesiąca: sprawdź wypłatę i zaplanuj następny miesiąc', 'k', { go: 'dzis' });
 }
