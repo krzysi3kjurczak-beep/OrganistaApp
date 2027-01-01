@@ -101,7 +101,7 @@ async function paczka() {
   return new Response(new Blob([t]).stream().pipeThrough(new DecompressionStream('gzip'))).json();
 }
 
-const WERSJA = 3; // podbij, gdy zmieni się treść śpiewnika
+const WERSJA = 4; // podbij, gdy zmieni się treść śpiewnika
 async function uruchom(uid, k, p, pam) {
   const a = await paczka(), rpc = async (f, x) => { const { data, error } = await sb.rpc(f, x); if (error) { if (/jwt|PGRST30/i.test((error.code || '') + error.message)) { const { data: s } = await sb.auth.refreshSession(); if (!s.session) await wyloguj('Sesja wygasła. Zaloguj się jeszcze raz.'); } throw Error(error.message); } return data; };
   const nuty = sb.storage.from('nuty');
