@@ -1,2 +1,2 @@
 // Adres bazy i klucz publiczny. Klucz jest jawny z założenia: bez konta nie otwiera niczego.
-window.CFG = { url: 'https://yzojajwjxtxiqyhgdawx.supabase.co', key: 'sb_publishable_bh-7-E00o9Nhu73viDbK1A_ytD_Cxtb', push: 'BO3EwndMzn8PlMyDDYIngb5G-DrdahEKrkCi7UrWwonE3Zi3Z4dvA5_M0hqb-8LLcmfEirlDdCviD2OZj-ZgiR0' };
+window.CFG = { url: 'https://yzojajwjxtxiqyhgdawx.supabase.co', key: 'sb_publishable_bh-7-E00o9Nhu73viDbK1A_ytD_Cxtb', anon: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inl6b2phandqeHR4aXF5aGdkYXd4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg3ODY0MDYsImV4cCI6MjExNDM2MjQwNn0.Fx4ukN_ieH7USTvST-44mar3HPWDQBoOXApytsGkSfg', push: 'BO3EwndMzn8PlMyDDYIngb5G-DrdahEKrkCi7UrWwonE3Zi3Z4dvA5_M0hqb-8LLcmfEirlDdCviD2OZj-ZgiR0' };

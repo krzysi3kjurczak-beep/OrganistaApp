@@ -41,8 +41,10 @@ async function wyloguj(msg) { await wypisz(); await sb.auth.signOut({ scope: 'lo
 async function wypisz() { try { const r = await navigator.serviceWorker?.getRegistration(), p = await r?.pushManager?.getSubscription(); if (p) { await sb.rpc('zapisz', { p: [{ z: 'urzadzenia', i: await skrot(p.endpoint), d: null }] }); await p.unsubscribe(); } } catch (_) {} }
 const skrot = async t => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)))].slice(0, 16).map(x => x.toString(16).padStart(2, '0')).join('');
 
+// funkcję na serwerze otwiera jawny klucz strony, a kto pyta, sprawdza ona sama po „x-konto”
+const naglowki = async () => { const { data: { session } } = await sb.auth.getSession(); return { Authorization: 'Bearer ' + CFG.anon, ...(session ? { 'x-konto': session.access_token } : {}) }; };
 // --- zaproszenie: kod z SMS-a, potem własne hasło
-const funkcja = async x => { const { data, error } = await sb.functions.invoke('organista', { body: x }); if (error) { const j = await error.context?.json?.().catch(() => null); throw Object.assign(Error(j?.blad || 'fetch'), { nasz: j?.blad }); } return data; };
+const funkcja = async x => { const { data, error } = await sb.functions.invoke('organista', { body: x, headers: await naglowki() }); if (error) { const j = await error.context?.json?.().catch(() => null); throw Object.assign(Error(j?.blad || 'fetch'), { nasz: j?.blad }); } return data; };
 function zKodem() {
   v.onclick = null; v.innerHTML = `${LOGO}<h1>Kod z zaproszenia</h1><p class="dim">Przepisz kod, który przysłał organista. Działa jeden raz.</p><form novalidate><label>Kod<input class="kod" name="k" autocomplete="off" autocapitalize="characters" maxlength="12" placeholder="XXXX-XXXX"></label><p class="err" role="alert"></p><button class="b p">Dalej</button><button type="button" class="b">Wróć</button></form>`;
   $('.b:not(.p)').onclick = () => login();
@@ -107,7 +109,7 @@ async function uruchom(uid, k, p, pam) {
     schowaj: x => daj('dane:' + uid, x), wyloguj: () => wyloguj(), ustawKod: () => { sessionStorage.setItem('organistaapp-ustaw', '1'); location.reload(); },
     async kod(code) { const { error } = await sb.auth.mfa.challengeAndVerify({ factorId: p.kod, code }); if (error) return net(error) || 'Kod się nie zgadza. Poczekaj na następny'; try { localStorage.setItem(KK, Date.now()); } catch (_) {} this.kasa = true; await daj('profil:' + uid, { ...p, aal2: true, all: [] }); return ''; },
     async konto(id, x) { const { error } = await sb.from('konta').update(x).eq('id', id); return error ? 'Nie udało się zapisać' : ''; },
-    async funkcja(x) { try { const { data, error } = await sb.functions.invoke('organista', { body: x }); if (error) { const j = await error.context?.json?.().catch(() => null); return { blad: j?.blad || 'Nie udało się. Sprawdź internet.' }; } return data; } catch (_) { return { blad: 'Nie udało się. Sprawdź internet.' }; } },
+    async funkcja(x) { try { const { data, error } = await sb.functions.invoke('organista', { body: x, headers: await naglowki() }); if (error) { const j = await error.context?.json?.().catch(() => null); return { blad: j?.blad || 'Nie udało się. Sprawdź internet.' }; } return data; } catch (_) { return { blad: 'Nie udało się. Sprawdź internet.' }; } },
     async plik(s) { const u = location.origin + '/organistaapp-nuty/' + s, c = await caches.open('organistaapp-nuty'), h = await c.match(u); if (h) return URL.createObjectURL(await h.blob()); const { data, error } = await nuty.download(s); if (error) throw error; await c.put(u, new Response(data)); return URL.createObjectURL(data); },
     async wgraj(s, b) { const { error } = await nuty.upload(s, b, { contentType: b.type, cacheControl: '31536000' }); if (error) throw Error(error.message); try { await (await caches.open('organistaapp-nuty')).put(location.origin + '/organistaapp-nuty/' + s, new Response(b)); } catch (_) {} },
     usunPlik: s => nuty.remove([s]).then(() => caches.open('organistaapp-nuty')).then(c => c.delete(location.origin + '/organistaapp-nuty/' + s)).catch(() => {}),

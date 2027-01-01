@@ -5,7 +5,7 @@ import webpush from 'npm:web-push@3';
 const env = (k: string) => Deno.env.get(k) ?? '';
 const admin = createClient(env('SUPABASE_URL'), env('SUPABASE_SERVICE_ROLE_KEY') || JSON.parse(env('SUPABASE_SECRET_KEYS') || '{}').default, { auth: { persistSession: false } });
 const sql = postgres(env('SUPABASE_DB_URL'), { prepare: false, max: 2, idle_timeout: 20 });
-const H = { 'access-control-allow-origin': 'https://krzysi3kjurczak-beep.github.io', 'access-control-allow-headers': 'authorization,apikey,content-type,x-client-info,x-supabase-api-version', 'content-type': 'application/json', 'cache-control': 'no-store' };
+const H = { 'access-control-allow-origin': 'https://krzysi3kjurczak-beep.github.io', 'access-control-allow-headers': 'authorization,x-konto,apikey,content-type,x-client-info,x-supabase-api-version', 'content-type': 'application/json', 'cache-control': 'no-store' };
 const odp = (d: unknown, s = 200) => new Response(JSON.stringify(d), { status: s, headers: H });
 class Blad extends Error { constructor(m: string, public s = 400) { super(m); } }
 const skrot = async (t: string) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)))].map(x => x.toString(16).padStart(2, '0')).join('');
@@ -13,7 +13,7 @@ const ZN = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', losuj = (n: number) => [...crypto
 const tekst = (x: unknown, n: number) => String(x ?? '').trim().slice(0, n);
 
 async function kto(req: Request) {
-  const { data } = await admin.auth.getUser((req.headers.get('authorization') ?? '').replace(/^Bearer /, '')); if (!data.user) throw new Blad('Zaloguj się jeszcze raz', 401);
+  const { data } = await admin.auth.getUser(req.headers.get('x-konto') ?? ''); if (!data.user) throw new Blad('Zaloguj się jeszcze raz', 401);
   const [k] = await sql`select id, nazwa, rola from public.konta where id = ${data.user.id} and aktywne`; if (!k) throw new Blad('Brak dostępu', 403); return k;
 }
 /** Zgadywanie kodów: najwyżej 20 złych prób na godzinę w całej aplikacji. */
