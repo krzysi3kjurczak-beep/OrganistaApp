@@ -1,5 +1,3 @@
-@font-face{font-family:Figtree;src:url(../fonts/figtree-latin-wght-normal.woff2) format('woff2');font-weight:300 900;font-display:swap}
-@font-face{font-family:Figtree;src:url(../fonts/figtree-latin-ext-wght-normal.woff2) format('woff2');font-weight:300 900;font-display:swap;unicode-range:U+0100-02BA,U+1E00-1E9F,U+20A0-20C0}
 :root{--bg:#eef1f8;--card:#fff;--up:#e3e8f3;--ink:#172038;--dim:#5a6784;--bt:#24407c;--red:#a52f3d;--ok:#23704a;color-scheme:light}
 @media(prefers-color-scheme:dark){:root{--bg:#131a2b;--card:#1b2439;--up:#26314c;--ink:#eef2fb;--dim:#9aa7c4;--bt:#2f6df0;--red:#ff9a9f;--ok:#8fe0a8;color-scheme:dark}}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
@@ -17,3 +15,5 @@ a.b{display:grid;place-items:center;text-decoration:none;color:inherit}a.b.p{col
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--up);border-radius:15px;padding:4px;margin-top:20px}.seg button{min-height:44px;border-radius:12px;background:none;font-size:15px;padding:0 4px}.seg [aria-pressed=true]{background:var(--bt);color:#fff}
 .how{list-style:none;padding:0;margin-top:14px;counter-reset:h;display:grid;gap:9px}.how li{counter-increment:h;display:flex;gap:13px;align-items:center;background:var(--card);border-radius:16px;padding:12px 15px;margin:0;line-height:1.5}.how li::before{content:counter(h);flex:none;width:30px;height:30px;border-radius:50%;background:var(--up);display:grid;place-items:center;font-weight:700;font-size:15px}.how svg{width:25px;height:25px;margin:0 2px;vertical-align:-7px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}h3{font-size:17px;margin-top:20px}
 #turn{display:none}@media(orientation:landscape) and (pointer:coarse) and (max-height:520px) and (min-width:560px){#turn{display:grid;place-items:center;position:fixed;inset:0;z-index:50;background:var(--bg);font-size:22px;font-weight:700}}
+.laduj{display:grid;justify-items:center;text-align:center}.laduj .logo{width:132px;height:132px;border-radius:30px;animation:lad 1.4s ease-in-out infinite}@keyframes lad{50%{opacity:.55}}@media(prefers-reduced-motion:reduce){.laduj .logo{animation:none}}
+.psx{white-space:pre-line;font-size:21px;line-height:1.5}.psx a{color:inherit;font-weight:600}.kod::placeholder{color:var(--dim);opacity:.5}

@@ -5,7 +5,7 @@ await db.exec(`create role anon nologin;create role authenticated nologin;create
 await db.exec(`create or replace function auth.uid() returns uuid language sql stable as $$ select (nullif(current_setting('request.jwt.claims',true),'')::jsonb->>'sub')::uuid $$;
 create or replace function auth.jwt() returns jsonb language sql stable as $$ select nullif(current_setting('request.jwt.claims',true),'')::jsonb $$;
 grant execute on all functions in schema auth to anon,authenticated;grant usage on schema public to anon,authenticated;`);
-await db.exec(fs.readFileSync(new URL('../supabase/001_fundament.sql',import.meta.url),'utf8'));
+for(const f of ['001_fundament','002_wymiana'])await db.exec(fs.readFileSync(new URL('../supabase/'+f+'.sql',import.meta.url),'utf8'));
 const U={organista:1,ekonom:2,gwardian:3,ojciec:4,obcy:5,wylaczony:6},id=k=>`00000000-0000-0000-0000-00000000000${U[k]}`;
 for(const k in U)await db.query('insert into auth.users values($1)',[id(k)]);
 for(const k of ['organista','ekonom','gwardian','ojciec'])await db.query('insert into public.konta(id,nazwa,rola) values($1,$2,$2)',[id(k),k]);
@@ -38,4 +38,10 @@ spr('praw nikt nie czyta',await jako('organista','aal2',`select 1 from private.p
 await db.exec(`alter table public.wpisy disable trigger pilnuj;update public.wpisy set wygasa=current_date-1 where dzial='kontakty' and id='t';alter table public.wpisy enable trigger pilnuj;`);
 spr('wygasły kontakt niewidoczny',await jako('organista','aal2',`select 1 from public.wpisy where dzial='kontakty' and id='t'`),0);
 await jako('organista','aal1',`insert into public.wpisy(dzial,id) values('notatki','z')`);spr('wygasły kontakt usunięty',(await db.query(`select count(*)::int n from public.wpisy where dzial='kontakty' and id='t'`)).rows[0].n,0);
+// zapis paczką: bez prawa nic nie przejdzie, reszta paczki się zapisuje
+const rpc=async(k,aal,sql,p)=>{await db.exec('begin;set local role authenticated;');await db.query(`select set_config('request.jwt.claims',$1,true)`,[JSON.stringify({sub:id(k),aal})]);const r=(await db.query(sql,p)).rows[0];await db.exec('commit');return Object.values(r)[0]};
+const Z=await rpc('ojciec','aal1','select public.zapisz($1::jsonb)',[JSON.stringify([{z:'granie',i:'hak',d:{a:1}},{z:'kasa_stawki',i:'hak',d:{}},{z:'uwagi',i:'ok1',d:{t:'x'}},{z:'powiadomienia',i:'p1',d:{t:'x'},a:org},{z:'uwagi',i:'t',d:null}])]);
+spr('odrzucone z paczki',JSON.stringify(Z),JSON.stringify(['granie/hak','kasa_stawki/hak']));spr('cudzej uwagi nie skasował',(await db.query(`select count(*)::int n from public.wpisy where dzial='uwagi' and id='t'`)).rows[0].n,1);
+const B=await rpc('ojciec','aal2','select public.pobierz()',[]);spr('Ojciec nie pobiera pieniędzy ani planów',B.w.filter(w=>/^kasa|^grane$|^zestawy$|ukryte|notatki|rozliczenia|zastepcy/.test(w[0])).length,0);spr('liczba wpisów zgodna',B.n,B.w.length);
+spr('obcy pobiera zero',(await rpc('obcy','aal2','select public.pobierz()',[])).n,0);
 console.log(`Sprawdzeń: ${ok+zle}, błędów: ${zle}`);process.exit(zle?1:0);

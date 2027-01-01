@@ -14,3 +14,5 @@ self.addEventListener('fetch', e => {
   e.waitUntil(net.catch(() => {}));
   e.respondWith(Promise.race([net.catch(() => null), new Promise(ok => setTimeout(ok, 2500))]).then(async r => r || await caches.match(key) || net));
 });
+self.addEventListener('push', e => { let d = {}; try { d = e.data.json(); } catch (_) {} e.waitUntil(self.registration.showNotification('OrganistaApp', { body: d.t || 'Nowa wiadomość', icon: 'icons/icon-192.png', badge: 'icons/badge-96.png', data: d, lang: 'pl' }).then(() => self.clients.matchAll({ type: 'window' })).then(l => l.forEach(c => c.postMessage({ nowe: 1 })))); });
+self.addEventListener('notificationclick', e => { e.notification.close(); const d = e.notification.data || {}; e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(l => { const c = l.find(x => x.url.startsWith(self.registration.scope)); if (c) { c.postMessage({ idz: d }); return c.focus(); } return self.clients.openWindow('./#n=' + encodeURIComponent(JSON.stringify({ go: d.go, rf: d.rf, dy: d.dy }))); })); });
