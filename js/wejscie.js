@@ -101,6 +101,7 @@ async function paczka() {
   return new Response(new Blob([t]).stream().pipeThrough(new DecompressionStream('gzip'))).json();
 }
 
+const WERSJA = 1; // podbij, gdy zmieni się treść śpiewnika
 async function uruchom(uid, k, p, pam) {
   const a = await paczka(), rpc = async (f, x) => { const { data, error } = await sb.rpc(f, x); if (error) { if (/jwt|PGRST30/i.test((error.code || '') + error.message)) { const { data: s } = await sb.auth.refreshSession(); if (!s.session) await wyloguj('Sesja wygasła. Zaloguj się jeszcze raz.'); } throw Error(error.message); } return data; };
   const nuty = sb.storage.from('nuty');
@@ -111,6 +112,8 @@ async function uruchom(uid, k, p, pam) {
     async konto(id, x) { const { error } = await sb.from('konta').update(x).eq('id', id); return error ? 'Nie udało się zapisać' : ''; },
     async funkcja(x) { try { const { data, error } = await sb.functions.invoke('organista', { body: x, headers: await naglowki() }); if (error) { const j = await error.context?.json?.().catch(() => null); return { blad: j?.blad || 'Nie udało się. Sprawdź internet.' }; } return data; } catch (_) { return { blad: 'Nie udało się. Sprawdź internet.' }; } },
     async plik(s) { const u = location.origin + '/organistaapp-nuty/' + s, c = await caches.open('organistaapp-nuty'), h = await c.match(u); if (h) return URL.createObjectURL(await h.blob()); const { data, error } = await nuty.download(s); if (error) throw error; await c.put(u, new Response(data)); return URL.createObjectURL(data); },
+    async ksiega(n, k) { const u = location.origin + '/organistaapp-ksiega/' + WERSJA + '/' + n, c = await caches.open('organistaapp-ksiega').catch(() => null), h = await c?.match(u); let b; if (h) b = new Uint8Array(await h.arrayBuffer()); else { const r = await fetch('ksiega/' + n + '.bin'); if (!r.ok) throw Error('brak'); b = new Uint8Array(await r.arrayBuffer()); c?.put(u, new Response(b)).catch(() => {}); }
+      this._kk ||= await crypto.subtle.importKey('raw', Uint8Array.from(atob(k), x => x.charCodeAt(0)), 'AES-GCM', false, ['decrypt']); return new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.subarray(0, 12) }, this._kk, b.subarray(12))); },
     async wgraj(s, b) { const { error } = await nuty.upload(s, b, { contentType: b.type, cacheControl: '31536000' }); if (error) throw Error(error.message); try { await (await caches.open('organistaapp-nuty')).put(location.origin + '/organistaapp-nuty/' + s, new Response(b)); } catch (_) {} },
     usunPlik: s => nuty.remove([s]).then(() => caches.open('organistaapp-nuty')).then(c => c.delete(location.origin + '/organistaapp-nuty/' + s)).catch(() => {}),
     push: { async stan() { if (!('PushManager' in window) || !('Notification' in window)) return 'brak'; if (Notification.permission === 'denied') return 'nie'; const r = await navigator.serviceWorker.ready, s = await r.pushManager.getSubscription(); return s && Notification.permission === 'granted' ? 'tak' : 'pytaj'; },
