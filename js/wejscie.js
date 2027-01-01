@@ -14,8 +14,11 @@ const net = e => /fetch|network|load failed/i.test(e?.message || '') ? 'Brak po�
 const form = fn => { const f = $('form'); f.addEventListener('submit', async e => { e.preventDefault(); const b = f.querySelector('.p'); b.disabled = true; err(''); try { await fn(f); } catch (x) { err(net(x) || 'Coś poszło nie tak. Spróbuj jeszcze raz.'); } b.disabled = false; }); };
 
 function login(msg = '') {
+  if (!msg && Instalacja.trzeba()) return Instalacja.pokaz(v, login);
+  v.onclick = null;
   v.innerHTML = `${LOGO}<h1>OrganistaApp</h1><p class="dim">Zaloguj się, żeby wejść.</p><form novalidate><label>E-mail<input name="e" type="email" autocomplete="username" inputmode="email" autocapitalize="off"></label>
-  <div class="pw"><label>Hasło<input name="h" type="password" autocomplete="current-password"></label><button type="button" aria-pressed="false">Pokaż</button></div><p class="err" role="alert">${esc(msg)}</p><button class="b p">Zaloguj się</button></form><p class="dim">Nie pamiętasz hasła? Poproś organistę o nowy link.</p>`;
+  <div class="pw"><label>Hasło<input name="h" type="password" autocomplete="current-password"></label><button type="button" aria-pressed="false">Pokaż</button></div><p class="err" role="alert">${esc(msg)}</p><button class="b p">Zaloguj się</button></form><p class="dim">Nie pamiętasz hasła? Poproś organistę o nowy link.</p>${Instalacja.mozna() ? '<button class="link" type="button" data-i="jak">Jak zainstalować aplikację</button>' : ''}`;
+  $('[data-i=jak]')?.addEventListener('click', () => Instalacja.pokaz(v, login, true));
   const o = $('.pw button'), h = $('[name=h]'); o.onclick = () => { const s = h.type === 'password'; h.type = s ? 'text' : 'password'; o.textContent = s ? 'Ukryj' : 'Pokaż'; o.setAttribute('aria-pressed', s); };
   form(async f => {
     const email = f.e.value.trim(), password = f.h.value; if (!email || !password) return err('Wpisz e-mail i hasło.');
@@ -41,8 +44,8 @@ function brak(t) { v.innerHTML = `${LOGO}<h1>Nie mogę się połączyć</h1><p>$
 function dom(k, kod, aal2, all) {
   const kasa = k.rola === 'organista' || k.rola === 'ekonom';
   v.innerHTML = `${LOGO}<h1>Szczęść Boże!</h1><p>Logowanie działa. ${ROLE[k.rola] ? `Twoja rola: <b>${esc(ROLE[k.rola])}</b>.` : ''}</p><p class="dim">Ekrany aplikacji pojawią się tutaj, gdy zostaną podłączone do bazy.</p>
-  ${kasa ? `<div class="card"><h2>Kod do wypłat</h2>${kod ? `<p class="ok">${aal2 ? 'Kod przyjęty. Panel wypłat będzie otwarty.' : 'Telefon jest podłączony.'}</p>${aal2 ? '' : '<button class="b p" data-a="spr">Sprawdź kod</button>'}` : '<p>Pieniądze otworzy tylko kod z Twojego telefonu. Ustaw go teraz, zajmie to minutę.</p><button class="b p" data-a="ust">Ustaw kod</button>'}</div>` : ''}<button class="b" data-a="wyl">Wyloguj się</button>`;
-  v.onclick = e => { const a = e.target.dataset.a; if (a === 'wyl') wyloguj(); if (a === 'ust') ustaw(all); if (a === 'spr') sprawdz(kod.id); };
+  ${kasa ? `<div class="card"><h2>Kod do wypłat</h2>${kod ? `<p class="ok">${aal2 ? 'Kod przyjęty. Panel wypłat będzie otwarty.' : 'Telefon jest podłączony.'}</p>${aal2 ? '' : '<button class="b p" data-a="spr">Sprawdź kod</button>'}` : '<p>Pieniądze otworzy tylko kod z Twojego telefonu. Ustaw go teraz, zajmie to minutę.</p><button class="b p" data-a="ust">Ustaw kod</button>'}</div>` : ''}<button class="b" data-a="wyl">Wyloguj się</button>${Instalacja.mozna() ? '<button class="link" data-a="jak">Jak zainstalować aplikację</button>' : ''}`;
+  v.onclick = e => { const a = e.target.dataset.a; if (a === 'wyl') wyloguj(); if (a === 'jak') Instalacja.pokaz(v, start, true); if (a === 'ust') ustaw(all); if (a === 'spr') sprawdz(kod.id); };
 }
 
 const pole = '<label>6 cyfr z aplikacji<input class="kod" name="k" inputmode="numeric" autocomplete="one-time-code" maxlength="7"></label><p class="err" role="alert"></p>';
@@ -53,7 +56,7 @@ const potwierdz = id => form(async f => {
   if (error) { f.k.value = ''; return err(net(error) || 'Kod się nie zgadza. Poczekaj na następny i wpisz go od razu.'); }
   await start();
 });
-function sprawdz(id) { v.onclick = null; v.innerHTML = `<h1>Podaj kod</h1><p class="dim">Otwórz na telefonie aplikację z kodami i przepisz kod dla OrganistaApp.</p><form novalidate>${pole}<button class="b p">Sprawdź</button><button type="button" class="b">Wróć</button></form>`; $('.b:not(.p)').onclick = start; potwierdz(id); $('.kod').focus(); }
+function sprawdz(id) { v.onclick = null; v.innerHTML = `<h1>Podaj kod</h1><p class="dim">Otwórz na telefonie aplikację z kodami i przepisz kod dla OrganistaApp.</p><form novalidate>${pole}<button class="b p">Sprawdź</button><button type="button" class="b">Wróć</button></form>`; $('.b:not(.p)').onclick = start; potwierdz(id); }
 
 async function ustaw(all) {
   v.onclick = null;
