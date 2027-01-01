@@ -1,5 +1,5 @@
 // Pliki wejścia zapisane w telefonie: aplikacja otwiera się od razu, także przy słabym zasięgu. Danych z bazy tu nie ma.
-const V = 19, CACHE = 'organistaapp-v' + V;
+const V = 20, CACHE = 'organistaapp-v' + V;
 const ASSETS = ['./', './index.html', './app.bin', './css/czcionka.css', './css/wejscie.css', './js/config.js', './js/instalacja.js', './js/wejscie.js', './js/vendor/supabase.js', './manifest.json', './icons/logo.svg', './icons/icon-192.png', './fonts/figtree-latin-wght-normal.woff2', './fonts/figtree-latin-ext-wght-normal.woff2'];
 const fill = () => caches.open(CACHE).then(c => c.addAll(ASSETS.map(u => new Request(u, { cache: 'reload' }))));
 self.addEventListener('install', e => { e.waitUntil(fill()); self.skipWaiting(); });
